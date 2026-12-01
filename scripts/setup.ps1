@@ -16,8 +16,8 @@ if ($LASTEXITCODE -ne 0) {
     throw "Could not execute Python: $PythonExecutable"
 }
 $PythonVersionObject = [version]$PythonVersion
-if ($PythonVersionObject -lt [version]"3.10" -or $PythonVersionObject -ge [version]"3.13") {
-    throw "Python 3.10-3.12 is required; found $PythonVersion at $PythonExecutable"
+if ($PythonVersionObject -lt [version]"3.11" -or $PythonVersionObject -ge [version]"3.13") {
+    throw "Python 3.11-3.12 is required; found $PythonVersion at $PythonExecutable"
 }
 
 git -c "safe.directory=$RepoRoot" submodule update --init --recursive

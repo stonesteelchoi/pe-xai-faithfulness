@@ -7,7 +7,7 @@ name = "ua-sahi-mal"
 version = "0.2.0"
 description = "Safe malware-to-image localization research scaffold with budgeted UA-SAHI inference"
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.11,<3.13"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "UA-SAHI-MAL contributors" }]
@@ -59,6 +59,8 @@ addopts = "-q -p no:cacheprovider --basetemp=.pytest_tmp"
 testpaths = ["tests"]
 
 [tool.ruff]
+# scripts/psa_*.py 가 hashlib.file_digest(3.11+)를 쓰므로 지원 하한은 3.11이다. 린트 대상 버전은
+# 기존 코드에 새 UP 규칙이 걸리지 않도록 py310으로 둔다.
 target-version = "py310"
 line-length = 120
 extend-exclude = ["external"]
@@ -66,3 +68,24 @@ extend-exclude = ["external"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["UP006", "UP007", "UP035"]
+
+[tool.ruff.lint.per-file-ignores]
+# PSA-XAI 실험에 쓴 스크립트와 그 테스트는 동결·태그 이후 내용을 바꾸지 않는다
+# (psa-xai-v1.1-frozen, psa-xai-v1.2-frozen). 2026-12-01 기준으로 각 파일에 실제로 걸린
+# 규칙만 면제한다. 새로 추가하는 파일은 면제 대상이 아니다.
+"scripts/psa_build_rasters.py" = ["F401"]
+"scripts/psa_confound_drilldown.py" = ["E741"]
+"scripts/psa_gradcam.py" = ["E501", "F401", "I001"]
+"scripts/psa_p0_finalize.py" = ["B007", "E741", "I001"]
+"scripts/psa_perturb.py" = ["B905", "E501", "I001", "UP012"]
+"scripts/psa_shortcut_audit.py" = ["B007", "E741"]
+"scripts/psa_structure_audit.py" = ["E501", "I001"]
+"scripts/psa_train.py" = ["E501"]
+"scripts/psa_verify_freeze_prereqs.py" = ["E501"]
+"scripts/psa_xai_stats.py" = ["E501", "F841"]
+"tests/test_kisa_xai_structure.py" = ["I001"]
+"tests/test_psa_perturb.py" = ["E501", "I001"]
+"tests/test_psa_perturb_v12.py" = ["E501", "I001"]
+"tests/test_psa_structure_audit_policy.py" = ["I001"]
+"tests/test_psa_xai_stats.py" = ["E501"]
+"tests/test_psa_xai_stats_v12.py" = ["E402", "E501", "I001"]

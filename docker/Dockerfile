@@ -80,6 +80,8 @@ COPY configs /workspace/configs
 COPY scripts /workspace/scripts
 COPY tests /workspace/tests
 COPY docs /workspace/docs
+# tests/test_psa_*.py 가 동결 프로토콜 YAML과 감사 기록을 읽는다.
+COPY paper /workspace/paper
 
 # 데이터셋·산출물은 이미지에 굽지 않고 마운트한다 (docker/docker-compose.yml).
 VOLUME ["/workspace/datasets", "/workspace/runs", "/workspace/output"]

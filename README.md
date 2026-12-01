@@ -5,7 +5,7 @@
 Windows PE 파일 전체를 224×224 회색조 이미지로 바꿔 정상/악성을 판정하고, Grad-CAM이 지목한 픽셀을 파일 오프셋과 PE 구조로 되돌린 뒤, 그 구간이 구조 정합 무작위 대조군보다 판정에 더 필요하고 충분한지를 사전 등록한 절차로 검정합니다.
 
 [![검증](https://github.com/stonesteelchoi/pe-xai-faithfulness/actions/workflows/verify.yml/badge.svg)](https://github.com/stonesteelchoi/pe-xai-faithfulness/actions/workflows/verify.yml)
-[![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Python 3.11–3.12](https://img.shields.io/badge/Python-3.11%E2%80%933.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Project license: MIT](https://img.shields.io/badge/Project_license-MIT-green)](LICENSE)
 [![Research: PSA-XAI V1.1 frozen](https://img.shields.io/badge/Research-PSA--XAI_V1.1_frozen-orange)](paper/v5-kisa-xai/protocol/PSA_XAI_V1_1_FROZEN.yaml)
 
@@ -119,7 +119,7 @@ Grad-CAM 히트맵은 악성 바이트의 정답이 아니라 모델이 점수�
 
 아래 smoke test는 과거 v1·v2 경로의 구현 연결을 확인하는 용도이며, 현재 연구선의 실행 순서는 이 절 끝의 [PSA-XAI 실행 순서](#psa-run)에 있습니다. 다른 컴퓨터로 옮길 때는 [새 GPU 컴퓨터 설치·최소 다운로드 안내](docs/NEW_MACHINE_HANDOFF.md)를 확인합니다. [KISA-XAI-v5 인수인계 프롬프트](paper/v5-kisa-xai/HANDOFF_PROMPT_KO.md)는 PSA 데이터셋으로 전환하기 전의 초기 설계 기준 문서입니다.
 
-**Python 3.10–3.12와 Git**이 필요합니다. 합성 smoke test는 실제 데이터셋·가중치·GPU 없이 실행할 수 있으며, 최초 의존성 설치에는 네트워크가 필요합니다. 아래는 Windows PowerShell 기준입니다.
+**Python 3.11–3.12와 Git**이 필요합니다. 합성 smoke test는 실제 데이터셋·가중치·GPU 없이 실행할 수 있으며, 최초 의존성 설치에는 네트워크가 필요합니다. 아래는 Windows PowerShell 기준입니다.
 
 ```powershell
 git clone https://github.com/stonesteelchoi/pe-xai-faithfulness.git
@@ -280,7 +280,7 @@ make offline    # 네트워크를 끊고 재검증
 
 Windows orchestration은 `scripts/setup_docker.ps1`, 컨테이너 없는 공통 검증은 `bash scripts/verify_env.sh` 또는 `make check`입니다. 레지스트리·PyTorch·APT 미러 설정과 검증 한계는 [Docker README](docker/README.md), 보존된 실행 근거는 [환경 검증 기록](docs/verification/README.md)을 참고하십시오.
 
-현재 [verify 워크플로](.github/workflows/verify.yml)는 Ubuntu의 Python 3.10·3.12 네이티브 검증, Docker 빌드·실행·오프라인 검증, 저장소 안전 검사를 정의합니다. 실제 실행 상태는 [GitHub Actions](https://github.com/stonesteelchoi/pe-xai-faithfulness/actions/workflows/verify.yml)에서 확인합니다.
+현재 [verify 워크플로](.github/workflows/verify.yml)는 Ubuntu의 Python 3.11·3.12 네이티브 검증, Docker 빌드·실행·오프라인 검증, 저장소 안전 검사를 정의합니다. 실제 실행 상태는 [GitHub Actions](https://github.com/stonesteelchoi/pe-xai-faithfulness/actions/workflows/verify.yml)에서 확인합니다.
 
 </details>
 

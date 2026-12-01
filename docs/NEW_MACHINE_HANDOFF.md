@@ -21,7 +21,7 @@ v2의 [`training.py`](../src/ua_sahi_mal/evidence/training.py)는 CPU 실행을 
 
 아래 주 경로는 **Windows x64 + NVIDIA GPU**를 전제로 한다. OS/GPU가 다르면 아래 명령을 그대로 실행하지 말고 해당 환경의 설치 경로를 먼저 결정한다. 장비 구매 기준이나 검증된 최소 VRAM 요구량은 아직 없다.
 
-Git, Python 3.10–3.12 중 하나(예: 3.12), GPU를 지원하는 NVIDIA 드라이버를 준비한다. 기존 `.venv`는 복사하지 않는다. 드라이브 문자는 예시이며 여유 공간이 있는 로컬 디스크를 선택한다.
+Git, Python 3.11–3.12 중 하나(예: 3.12), GPU를 지원하는 NVIDIA 드라이버를 준비한다. 기존 `.venv`는 복사하지 않는다. 드라이브 문자는 예시이며 여유 공간이 있는 로컬 디스크를 선택한다.
 
 ```powershell
 nvidia-smi
@@ -134,7 +134,7 @@ v3가 기본 목표다. 계획만 답하지 말고 가능한 설치·검증·구
    Drive 접근을 확인하고 환경 보고서를 작성하라. 도구로 확인할 수 없는 정보만
    사용자에게 물어라. 기존 .venv와 개인 인증 정보를 복사하지 마라.
 2. Windows NVIDIA면 setup.ps1 -TorchIndex cu128을 사용하라.
-   Python 3.10–3.12, torch 2.8.0, torchvision 0.23.0이 기준이다.
+   Python 3.11–3.12, torch 2.8.0, torchvision 0.23.0이 기준이다.
    다른 OS/GPU라면 실제 지원 경로를 검증하라. doctor --strict 통과만으로
    GPU 성공이라 하지 말고 CUDA에서 tensor 연산을 실행해 synchronize까지 확인하라.
    ruff/pytest/두 smoke/안전 검사/수치 감사/build 결과를 기록하라.
