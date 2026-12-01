@@ -1,43 +1,123 @@
-# 현재 연구 방향: KISA-XAI-v5
+# UA-SAHI-MAL · PSA-XAI
 
-현재 활성 연구선은 KISA 원본 PE 정상·악성 이진 탐지기의 설명 충실성,
-안정성, 구조 정합성과 교차연도 외부 평가를 설계하는 `KISA-XAI-v5`이다. Grad-CAM
-히트맵은 악성 바이트 ground truth가 아니라 모델의 **악성 판정 근거 후보**로 취급한다.
-동일 바이트 예산의 구조 일치 무작위 영역과 비교한 deletion/keep-only 검증을 통과하기
-전에는 이를 악성 구역이나 분석 시간 절감으로 해석하지 않는다.
+**PE 바이트 이미지 악성코드 분류기의 Grad-CAM 설명 충실성 검증**
 
-- 연구 허브: [`paper/v5-kisa-xai/README.md`](paper/v5-kisa-xai/README.md)
-- 연구계획서: [`paper/v5-kisa-xai/RESEARCH_PROPOSAL_KO.md`](paper/v5-kisa-xai/RESEARCH_PROPOSAL_KO.md)
-- 실험 프로토콜: [`paper/v5-kisa-xai/EXPERIMENT_PROTOCOL.md`](paper/v5-kisa-xai/EXPERIMENT_PROTOCOL.md)
-- 기계 판독 프로토콜: [`paper/v5-kisa-xai/protocol/KISA_XAI_V5_0_DRAFT.yaml`](paper/v5-kisa-xai/protocol/KISA_XAI_V5_0_DRAFT.yaml)
-
-v1–v4의 문서, 코드, 사전등록 결과는 삭제하거나 새 결과와 합치지 않는다. 방향 변경의
-근거는 [`paper/decisions/ADR-003-kisa-binary-xai.md`](paper/decisions/ADR-003-kisa-binary-xai.md)에
-기록되어 있다.
-
-
-# UA-SAHI-MAL
-
-**정적 악성코드 분석을 위한 예산 제한 지역화 연구**
-
-파일 단위 라벨에서 출발해, 분석가가 검토할 함수·basic block·바이트 구간의 우선순위를 찾습니다.
+Windows PE 파일 전체를 224×224 회색조 이미지로 바꿔 정상/악성을 판정하고, Grad-CAM이 지목한 픽셀을 파일 오프셋과 PE 구조로 되돌린 뒤, 그 구간이 구조 정합 무작위 대조군보다 판정에 더 필요하고 충분한지를 사전 등록한 절차로 검정합니다.
 
 [![검증](https://github.com/stonesteelchoi/ua-sahi-mal/actions/workflows/verify.yml/badge.svg)](https://github.com/stonesteelchoi/ua-sahi-mal/actions/workflows/verify.yml)
 [![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Project license: MIT](https://img.shields.io/badge/Project_license-MIT-green)](LICENSE)
-[![Research: KISA-XAI v5 draft](https://img.shields.io/badge/Research-KISA--XAI_v5_draft-orange)](paper/v5-kisa-xai/README.md)
+[![Research: PSA-XAI V1.1 frozen](https://img.shields.io/badge/Research-PSA--XAI_V1.1_frozen-orange)](paper/v5-kisa-xai/protocol/PSA_XAI_V1_1_FROZEN.yaml)
 
-[빠른 시작](#quickstart) · [현재 연구 상태](#research-status) · [가중치·데이터셋](#artifacts) · [실험 재현](#reproduction) · [결과와 검증](#results) · [문서 지도](#documentation)
+[데이터셋](#datasets) · [결과 요약](#psa-results) · [주장 범위](#claims) · [빠른 시작](#quickstart) · [연구선 이력](#research-status) · [문서 지도](#documentation)
 
-> **현재 논문은 v3 설계·구현 준비 단계(pre-results)입니다.**
+> **현재 상태 (2026-12-01 기준).** 활성 연구선은 `research/kisa-xai-v5` 브랜치의 **PSA-XAI**입니다. 프로토콜은 2026-09-24에 동결했고(`psa-xai-v1.1-frozen`), held-out 판정은 2026-09-29에 끝났습니다(`psa-xai-v1.1-results`, 추가 검정 `psa-xai-v1.2-results`). 이전의 v1–v4 연구선은 재현을 위해 보존하며 현재 결과와 합치지 않습니다.
 >
-> DeepReflect를 주 정적 지역화 비교군으로 채택했습니다. PE 좌표 매핑, gold corpus, baseline adapter와 분석가 평가를 완성하기 전이므로 성능 향상이나 분석 시간 절감은 아직 주장하지 않습니다. 기존 DECODE/YOLO, MaleVis, BIG2015 결과는 별도 과거 연구선으로 보존합니다.
+> 브랜치와 폴더 이름의 `kisa`는 초기 설계의 흔적입니다. KISA 데이터는 반출이 불가능해 **사용하지 않았습니다.** 실제로 쓴 데이터는 아래 [데이터셋](#datasets) 절에 있습니다. 저장소 이름 `ua-sahi-mal`도 최초의 원격탐사 UA-SAHI 프로토타입에서 온 것입니다.
+
+## 한눈에 보기
+
+```text
+PE 파일 바이트
+  → 224×224 회색조 이미지 + 픽셀별 파일 오프셋 구간   (interval-binned-v1)
+  → ResNet-18 정상/악성 판정
+  → Grad-CAM (layer4.1, 7×7 → 224×224)
+  → 상위 10% 바이트 구간 → PE 영역 7종으로 환원
+  → 삭제·보존 교란을 구조 정합 무작위 대조군과 비교
+```
+
+입력 파일은 바이트로만 읽습니다. 실행, import, 에뮬레이션, 디스어셈블은 하지 않습니다. 각 단계의 원리와 분석관 방식과의 비교는 [악성코드 이미지화·학습·위치 판정 설명서](docs/PSA_IMAGE_LOCALIZATION_KO.md)에 있습니다.
+
+<a id="datasets"></a>
+
+## 데이터셋
+
+### 주 데이터: PE Malware Machine Learning Dataset
+
+학습, 검증, 내부 test에 쓴 데이터는 이것 하나입니다.
+
+| 항목 | 내용 |
+|---|---|
+| 이름 | [PE Malware Machine Learning Dataset](https://practicalsecurityanalytics.com/pe-malware-machine-learning-dataset/) |
+| 제공자 | Michael Lester, Practical Security Analytics |
+| 규모 | PE 파일 201,549개 (정상 86,812 / 악성 114,737) |
+| 형식 | 원본 PE 파일(`.exe`, `.dll`, `.scr` 등). 실수로 실행하지 않도록 확장자가 제거되어 있음 |
+| 출처 | 악성: VirusShare, MalShare, TheZoo. 정상: Windows 7 이상 설치본과 설치된 소프트웨어 |
+| 수집 시기 | 표본별 제출일 기준 2018년 전후. 이 연구에서는 2018년 단일 수집으로 취급 |
+| 원 라벨 | 백신 엔진 검사 수(`total`), 탐지 수(`positives`), 목록 구분(`list`: blacklist / whitelist) |
+| 함께 제공되는 표 | `samples.csv`(해시, 검사·탐지 수, 파일 형식, 제출일, 길이, 엔트로피), `samples-augmented.csv`(imphash 추가) |
+| 배포 형태 | 암호가 걸린 7z 한 개. 압축 43.8GB, 해제 후 약 126GB(117GiB) |
+| 이용 조건 | 악의적 사용 금지, 논문에서 제공자 인용. 사용 전 원 페이지의 조건을 직접 확인할 것 |
+
+이 저장소는 데이터셋을 재배포하지 않습니다. 원본 표본, 파생 이미지(`rasters.npy`), 체크포인트는 Git 밖의 격리 저장소에만 두며, 공개하는 것은 복원 불가능한 집계 수치뿐입니다.
+
+### 적격 표본과 분할
+
+원 라벨을 그대로 쓰지 않고 아래 규칙으로 다시 정했습니다. 수치는 모두 동결 프로토콜 [`PSA_XAI_V1_1_FROZEN.yaml`](paper/v5-kisa-xai/protocol/PSA_XAI_V1_1_FROZEN.yaml)에 기록된 실측값입니다.
+
+| 단계 | 내용 |
+|---|---|
+| 라벨 규칙 | 정상: 엔진 40개 이상이 검사해 탐지 0건. 악성: 탐지 10건 이상 |
+| 제외 | 라벨 경계 구간 2,184개, 파싱 실패 32개, 부분 파싱 16개, PE32·PE32+가 아닌 파일 1개 |
+| 적격 표본 | 199,316개 (정상 84,928 / 악성 114,388) |
+| 형식별 | PE32: 정상 55,039 / 악성 113,409. PE32+: 정상 29,889 / 악성 979 |
+| 분할 방식 | imphash 그룹 77,469개 단위의 비중첩·층화 분할, 70 / 15 / 15 |
+| 분할 크기 | train 139,087 / validation 29,933 / test 30,146 (이미지가 완전히 같은 150개 제외 후) |
+| era 부분집합 | 컴파일 도구·시기를 맞춘 70,938개(정상·악성 각 35,469). train 49,593 / validation 10,660 / test 10,652 |
+
+그룹 단위로 분할한 이유는 같은 계열의 변종이 학습과 평가 양쪽에 들어가 성능이 부풀려지는 것을 막기 위해서입니다. test는 프로토콜을 동결한 뒤에만 사용했습니다.
+
+### 이 데이터셋의 알려진 편향
+
+바이트에서 계산할 수 있는 메타데이터 20개만으로 로지스틱 회귀를 돌려도 그룹 비중첩 AUROC가 약 0.95입니다. 정상 표본은 주로 VS2005–2013으로, 악성 표본은 주로 VC6·Delphi로 빌드되어 컴파일 도구와 시기가 라벨과 얽혀 있기 때문입니다. era 부분집합에서도 0.90–0.91이 남습니다. 그래서 이 연구의 주 결론은 악성 행위의 학습이 아니라 **데이터셋 편향 평가와 설명 충실성 검증**으로 제한됩니다.
+
+### 쓰지 않았거나 보조로만 쓴 데이터
+
+| 데이터 | 이 연구에서의 역할 |
+|---|---|
+| KISA 데이터챌린지 2017·2018·2019 | **사용 안 함.** 방문 열람만 가능하고 반출할 수 없어 주 데이터에서 제외. 초기 설계(`KISA-XAI-V5.0-DRAFT`)만 남아 있음 |
+| SOREL-20M (무력화 표본 파일럿) | PeAtlas 좌표 변환의 회귀 검사에만 사용. 통계에 합치지 않음 |
+| BIG2015 | 코드 회귀 검사에만 사용. 과거 v2 연구선의 데이터 |
+| MaleVis | 현재 연구선에서 사용 안 함. 과거 전이 분류 연구선의 데이터 |
+| DikeDataset (정상 982 / 악성 8,970) | 검토만 함. 출처가 주 데이터와 겹쳐 외부 재현 세트로 인정하지 않음 |
+| 외부 재현 세트 | **없음.** 조건을 만족하는 다른 연도·출처의 원본 PE 세트를 찾지 못해 연도 간 일반화는 주장하지 않음 |
+
+<a id="psa-results"></a>
+
+## 결과 요약
+
+**held-out test 판정 성능** (시드 42·43·44의 범위)
+
+| 모집단 | test 표본 | AUROC | Macro-F1 |
+|---|---:|---:|---:|
+| main | 30,146 | 0.985–0.987 | 0.944–0.952 |
+| era | 10,652 | 0.965–0.978 | 0.923–0.942 |
+
+**Grad-CAM 상위 10% 바이트의 충실성** (main 악성 test, 세 시드 평균, 괄호는 95% 신뢰구간)
+
+| 검정 | 대조군 | 필요성: 지우면 손실이 더 커지는가 | 충분성: 남기면 악성 점수가 더 높은가 |
+|---|---|---|---|
+| 주 검정 (V1.1) | 구조 정합 무작위 | −0.0246 [−0.0336, −0.0160], 지지되지 않음 | +0.3306 [0.3131, 0.3483], 지지됨 |
+| 추가 검정 (V1.2, 탐색적) | 모양 정합 무작위 | −0.0275 [−0.0362, −0.0189], 지지되지 않음 | +0.8578 [0.8306, 0.8834], 지지됨 |
+
+Grad-CAM 구간만 남겨도 악성 점수는 대조군보다 잘 유지되지만, 그 구간을 지워도 무작위 구간을 지울 때보다 점수가 더 떨어지지는 않습니다. 판정 문서는 [C10 (V1.1)](paper/v5-kisa-xai/audit/C10_ADJUDICATION_2026-09-29.md)과 [C11 (V1.2)](paper/v5-kisa-xai/audit/C11_ADJUDICATION_2026-09-29.md), 수치 원본은 [`c10_results/`](paper/v5-kisa-xai/audit/c10_results)와 [`c11_results_v2/`](paper/v5-kisa-xai/audit/c11_results_v2)에 있습니다.
+
+<a id="claims"></a>
+
+## 주장 범위
+
+동결 프로토콜의 `claims`가 정한 범위입니다.
+
+- **주장하는 것:** 모델 귀속 영역, 설명 충실성 평가, PE 구조 정합, 이 데이터셋에 한정된 정적 판별, 데이터셋 편향 평가.
+- **새 증거 없이는 주장하지 않는 것:** 실제 악성 코드 영역, 악성 판정의 증거, 악성의 의미·행위 정답, 분석 시간 단축, 시간적 강건성, 연도 간 일반화, 새로운 Grad-CAM 알고리즘.
+
+Grad-CAM 히트맵은 악성 바이트의 정답이 아니라 모델이 점수를 귀속시킨 구간입니다.
 
 <a id="quickstart"></a>
 
 ## 빠른 시작
 
-**다른 컴퓨터나 LLM으로 v5를 이전한다면:** [KISA-XAI-v5 독립형 인수인계 프롬프트](paper/v5-kisa-xai/HANDOFF_PROMPT_KO.md)를 먼저 사용하십시오. 기존 자산의 상세 복원은 [새 GPU 컴퓨터 설치·최소 다운로드 안내](docs/NEW_MACHINE_HANDOFF.md)를 함께 확인합니다.
+아래 smoke test는 과거 v1·v2 경로의 구현 연결을 확인하는 용도이며, 현재 연구선의 실행 순서는 이 절 끝의 [PSA-XAI 실행 순서](#psa-run)에 있습니다. 다른 컴퓨터로 옮길 때는 [새 GPU 컴퓨터 설치·최소 다운로드 안내](docs/NEW_MACHINE_HANDOFF.md)를 확인합니다. [KISA-XAI-v5 인수인계 프롬프트](paper/v5-kisa-xai/HANDOFF_PROMPT_KO.md)는 PSA 데이터셋으로 전환하기 전의 초기 설계 기준 문서입니다.
 
 **Python 3.10–3.12와 Git**이 필요합니다. 합성 smoke test는 실제 데이터셋·가중치·GPU 없이 실행할 수 있으며, 최초 의존성 설치에는 네트워크가 필요합니다. 아래는 Windows PowerShell 기준입니다.
 
@@ -74,18 +154,48 @@ powershell -ExecutionPolicy Bypass -File scripts/setup.ps1 -TorchIndex cu128
 
 </details>
 
+<a id="psa-run"></a>
+
+### PSA-XAI 실행 순서
+
+원본 표본과 파생물은 저장소 밖의 격리 경로(예: `D:\secure-malware-data\psa\`)에 둡니다. 설치 시 `pip install -e ".[xai]"`로 Grad-CAM·pefile·통계 의존성을 추가합니다.
+
+1. 데이터셋 전체를 이미지로 변환합니다.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\psa_build_rasters.py --samples-dir D:\secure-malware-data\psa\pe-machine-learning-dataset\samples --split D:\secure-malware-data\psa\audit\split_manifest.csv --out-dir D:\secure-malware-data\psa\rasters
+```
+
+2. 시드별로 학습합니다(42, 43, 44).
+
+```powershell
+.\.venv\Scripts\python.exe scripts\psa_train.py train --rasters-dir D:\secure-malware-data\psa\rasters --out-dir D:\secure-malware-data\psa\runs --batch-size 512 --init imagenet --epochs-max 30 --patience 5 --seed 42
+```
+
+3. Grad-CAM, 교란 실험, 통계는 해시 인자가 많아 명령 기록 문서를 따릅니다: [Grad-CAM](paper/v5-kisa-xai/audit/C9X1_GRADCAM_COMMANDS_2026-09-24.md) · [교란](paper/v5-kisa-xai/audit/C9X2_PERTURB_COMMANDS_2026-09-24.md) · [통계](paper/v5-kisa-xai/audit/C9X3_STATS_COMMANDS_2026-09-24.md) · [C10](paper/v5-kisa-xai/audit/C10_COMMANDS.md) · [C11](paper/v5-kisa-xai/audit/C11_COMMANDS.md).
+
+4. 파일 하나로 판정과 주목 영역 보고서를 만드는 시연용 엔진입니다. 새 학습 없이 기존 체크포인트를 씁니다.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\psa_locate_demo.py --input <PE 파일> --checkpoint <best.pt> --outdir <저장소 밖 출력 폴더>
+```
+
 <a id="research-status"></a>
 
-## 현재 연구 상태
+## 연구선 이력
 
-| 연구선 | 질문과 평가 단위 | 현재 상태 | 시작 문서 |
+| 연구선 | 질문 | 상태 | 시작 문서 |
 |---|---|---|---|
-| **v3 · 현재 논문** | 고정된 검토·연산 예산에서 검증된 PE 악성 구성요소를 얼마나 회수하는가 | **Pre-results**. 좌표 매핑·gold 데이터·비교군 평가 준비 | [논문 허브](paper/README.md) · [연구 계획](paper/plan/RESEARCH_PLAN_v3.md) |
-| v2 · BIG2015 근거 구간 | 어떤 바이트 구간이 파일의 계열 판정을 지지하는가 | 1차 결과는 **잠정**. 감사에서 확인된 문제를 반영해 재학습·재실행 필요 | [프로토콜](docs/EVIDENCE_PROTOCOL.md) · [감사](docs/RESEARCH_AUDIT_2026-09-04.md) |
-| v1 · DECODE/YOLO | coarse map으로 SAHI tile 예산을 줄일 수 있는가 | 인코더·학습·추론·합성 검증 경로 구현. 전체 전략의 실제 성능 검증은 별도 | [실행 안내](docs/DECODE_PIPELINE.md) |
+| **v5 · PSA-XAI (현재)** | Grad-CAM 상위 구간이 구조 정합 대조군보다 판정에 필요하고 충분한가 | 프로토콜 동결, held-out 판정 완료 | [동결 프로토콜](paper/v5-kisa-xai/protocol/PSA_XAI_V1_1_FROZEN.yaml) · [동결 기록](paper/v5-kisa-xai/audit/PROTOCOL_FREEZE_2026-09-24.md) · [C10 판정](paper/v5-kisa-xai/audit/C10_ADJUDICATION_2026-09-29.md) |
+| v5 초기 설계 · KISA-XAI | KISA 원본 PE로 같은 질문과 교차연도 평가 | 데이터 반출 불가로 PSA-XAI로 전환. 설계 문서만 보존 | [ADR-003](paper/decisions/ADR-003-kisa-binary-xai.md) · [초기 프로토콜](paper/v5-kisa-xai/protocol/KISA_XAI_V5_0_DRAFT.yaml) |
+| v4 · BIG2015 패밀리 XAI | 패밀리 분류기의 Grad-CAM 충실성과 구조 정합 | v5로 대체된 설계 초안 | [ADR-002](paper/decisions/ADR-002-xai-v4-direction.md) · [설계](paper/v4-xai/RESEARCH_DESIGN.md) |
+| v3 · 예산 제한 지역화 | 고정된 검토·연산 예산에서 검증된 PE 악성 구성요소를 얼마나 회수하는가 | 결과 없이 보존(pre-results) | [연구 계획](paper/plan/RESEARCH_PLAN_v3.md) |
+| v2 · BIG2015 근거 구간 | 어떤 바이트 구간이 파일의 계열 판정을 지지하는가 | 1차 결과는 잠정. 감사에서 확인된 문제를 반영한 재실행 필요 | [프로토콜](docs/EVIDENCE_PROTOCOL.md) · [감사](docs/RESEARCH_AUDIT_2026-09-04.md) |
+| v1 · DECODE/YOLO | coarse map으로 SAHI tile 예산을 줄일 수 있는가 | 인코더·학습·추론·합성 검증 경로 구현. 실제 성능 검증은 별도 | [실행 안내](docs/DECODE_PIPELINE.md) |
 | MaleVis · 전이 분류 | 정적 이미지에서 해상도와 MC dropout이 분류·보정에 미치는 영향 | 224/300 해상도, 3개 seed의 집계·timing 근거 보존 | [결과 근거](docs/results/README.md) |
 
-### v3에서 고정한 원칙
+<details>
+<summary><strong>v3에서 고정했던 원칙 (보존)</strong></summary>
 
 - **기준 좌표:** 원본 파일의 half-open byte interval union, 즉 `[start, end)` 구간들의 합집합. 함수·basic block·mask·bbox는 이 좌표에 연결되는 표현입니다.
 - **주 비교군:** DeepReflect. random/uniform/entropy, attribution, MIL, capa/YARA, exhaustive 및 gold 학습 데이터가 있을 때 supervised 기준선을 같은 예산·표본 단위로 비교합니다.
@@ -104,11 +214,13 @@ v3에서 구현·검증할 흐름
     → 독립 gold / DeepReflect 및 비교군 / 동일 비용 평가
 ```
 
+</details>
+
 <a id="artifacts"></a>
 
-## 가중치와 데이터셋
+## 과거 연구선의 가중치와 데이터셋 (v1·v2·MaleVis 보관본)
 
-가중치와 데이터셋은 `.gitignore` 대상입니다. Git에는 코드·설정·문서와 공개 가능한 집계 근거를 보존하고, 대용량 파일은 별도 Google Drive 보관본으로 연결합니다.
+아래 보관본은 과거 연구선의 재현용이며 **현재 PSA-XAI 연구에는 쓰지 않습니다.** PSA 데이터셋과 그 파생 이미지, PSA-XAI 체크포인트는 Drive에 올리지 않았고 재배포하지 않습니다. 가중치와 데이터셋은 `.gitignore` 대상입니다.
 
 <!-- ASSET_DOWNLOADS_START -->
 **가중치·파생 데이터 ZIP 31개와 BIG2015 원본 ZIP 업로드·크기 검증 완료.**
@@ -134,12 +246,13 @@ v3에서 구현·검증할 흐름
 
 ## 실험 재현
 
-원하는 연구선을 선택한 뒤 해당 실행 안내를 따르십시오. v1/v2 실행 명령과 산출물을 v3 실험 결과로 합치지 않습니다.
+원하는 연구선을 선택한 뒤 해당 실행 안내를 따르십시오. 과거 연구선의 실행 명령과 산출물을 현재 PSA-XAI 결과와 합치지 않습니다.
 
 | 목적 | 진입점 | 입력·출력 및 주의할 해석 |
 |---|---|---|
+| **현재 연구선 PSA-XAI** | [PSA-XAI 실행 순서](#psa-run) · [C10 명령](paper/v5-kisa-xai/audit/C10_COMMANDS.md) | 격리 저장소의 PSA 데이터셋 필요. test는 프로토콜 동결 뒤에만 사용 |
 | 빠른 구현 확인 | 위의 두 [smoke test](#quickstart) | 합성 데이터와 stub/fake detector. 실제 가중치 불필요 |
-| v3 논문 설계·구현 | [연구 계획 v3](paper/plan/RESEARCH_PLAN_v3.md) | PEAtlas, DeepReflect adapter, gold corpus 등의 실행 조건·gate 확인 |
+| v3 논문 설계·구현 (보존) | [연구 계획 v3](paper/plan/RESEARCH_PLAN_v3.md) | PEAtlas, DeepReflect adapter, gold corpus 등의 실행 조건·gate 확인 |
 | MaleVis 전이 분류 | [아래 상세 명령](#malevis-reproduction) · [설정](configs/experiments/malevis_decode_transfer.yaml) | 해상도 공통 split, seed 42·43·44, deterministic/MC dropout 분류 |
 | BIG2015 v2 근거 구간 | [EVIDENCE_PROTOCOL](docs/EVIDENCE_PROTOCOL.md) | `python -m ua_sahi_mal.evidence`의 prepare/synth/train/run 경로 |
 | v1 DECODE형 이미지 탐지 | [DECODE_PIPELINE](docs/DECODE_PIPELINE.md) · [아래 상세 명령](#detector-reproduction) | 승인된 PNG/JPEG·ROI JSON·split map·검증된 checkpoint 필요 |
@@ -173,11 +286,13 @@ Windows orchestration은 `scripts/setup_docker.ps1`, 컨테이너 없는 공통 
 
 <a id="results"></a>
 
-## 결과와 검증 범위
+## 과거 연구선의 결과와 검증 범위
+
+현재 연구선의 결과는 위 [결과 요약](#psa-results)에 있습니다. 아래 표는 v1–v3와 MaleVis 연구선의 근거입니다.
 
 | 근거 | 확인할 수 있는 것 | 해석의 한계 |
 |---|---|---|
-| [v3 논문 초안](paper/draft/README.md) | 현재 설계와 남은 실험, `[TBD]` 결과 슬롯 | 제출 가능한 완성 논문이나 측정 성과가 아님 |
+| [v3 논문 초안](paper/draft/README.md) | v3 당시의 설계와 남은 실험, `[TBD]` 결과 슬롯 | 제출 가능한 완성 논문이나 측정 성과가 아님 |
 | [MaleVis·BIG2015 집계 근거](docs/results/README.md) | 보존된 분류·보정·forward timing 및 경계 복원 실험의 보고 수치 | 집계 감사는 재학습이나 개별 예측에서의 지표 계산 검증과 구분 |
 | [v2 첫 실행 결과](docs/results/evidence/README.md) | 사전등록 기준 5개 중 4개 미달인 당시 관측 | validity mask·class weighting·random control 감사 후 재실행 전까지 잠정 결과 |
 | [환경 검증 기록](docs/verification/README.md) | 해당 시점의 환경·lint·테스트·합성 smoke 실행 근거 | 최신 코드의 전체 실험 성공이나 과학적 성능을 보증하지 않음 |
@@ -190,25 +305,33 @@ MaleVis의 timing은 batch의 모델 forward 시간을 batch size로 나눈 값�
 
 | 읽고 싶은 내용 | 문서 |
 |---|---|
-| 현재 논문 전체 맥락 | [논문 허브](paper/README.md) · [XAI-v4 설계](paper/v4-xai/RESEARCH_DESIGN.md) · [국문 초안](paper/v4-xai/draft/PAPER_DRAFT_KO.md) |
-| 비교군 선정·선행연구 | [ADR-001](paper/decisions/ADR-001-deepreflect-baseline.md) · [참고문헌](paper/references/README.md) |
-| 데이터 계약·실행 경로 | [데이터 계약](docs/DATA_CONTRACT.md) · [v1 탐지](docs/DECODE_PIPELINE.md) · [v2 근거 구간](docs/EVIDENCE_PROTOCOL.md) |
-| 결과·재현·감사 | [근거 데이터](docs/results/README.md) · [연구 감사](docs/RESEARCH_AUDIT_2026-09-04.md) · [환경 검증](docs/verification/README.md) |
+| 현재 연구선의 원리와 한계 | [이미지화·학습·위치 판정 설명서](docs/PSA_IMAGE_LOCALIZATION_KO.md) |
+| 동결 프로토콜 | [V1.1 동결본](paper/v5-kisa-xai/protocol/PSA_XAI_V1_1_FROZEN.yaml) · [V1.2 addendum](paper/v5-kisa-xai/protocol/PSA_XAI_V1_2_ADDENDUM.yaml) · [실험 프로토콜](paper/v5-kisa-xai/EXPERIMENT_PROTOCOL.md) |
+| 판정과 수치 | [C10 판정](paper/v5-kisa-xai/audit/C10_ADJUDICATION_2026-09-29.md) · [C11 판정](paper/v5-kisa-xai/audit/C11_ADJUDICATION_2026-09-29.md) |
+| 표현·좌표 계약 | [interval-binned-v1](paper/v5-kisa-xai/INTERVAL_BINNED_V1_CONTRACT.md) · [PeAtlas](docs/PEATLAS_CONTRACT.md) |
+| 데이터 감사 | [P0 1단계](paper/v5-kisa-xai/audit/DATA_AUDIT_2026-09-15_psa_p0_stage1.md) · [P0 2단계](paper/v5-kisa-xai/audit/DATA_AUDIT_2026-09-15_psa_p0_stage2.md) · [P2 구조 판정](paper/v5-kisa-xai/audit/P2_CENSUS_ADJUDICATION_2026-09-24.md) |
+| 변경 이력 | [v5 CHANGELOG](paper/v5-kisa-xai/CHANGELOG.md) |
+| 과거 연구선의 논문 자료 | [논문 허브](paper/README.md) · [XAI-v4 설계](paper/v4-xai/RESEARCH_DESIGN.md) · [참고문헌](paper/references/README.md) |
+| 과거 연구선의 데이터 계약·실행 | [데이터 계약](docs/DATA_CONTRACT.md) · [v1 탐지](docs/DECODE_PIPELINE.md) · [v2 근거 구간](docs/EVIDENCE_PROTOCOL.md) |
 | 전체 문서·연구 이력 | [문서 인덱스](docs/README.md) · [원격탐사 원형](docs/legacy_remote_sensing/README.md) |
 | 보안·외부 코드 | [SECURITY](SECURITY.md) · [THIRD_PARTY](THIRD_PARTY.md) · [LICENSE](LICENSE) |
 
 ```text
-ua-sahi-mal-yolo/
-├─ paper/                  현재 XAI-v4 설계 · 결정 기록 · 초안 · 참고문헌
-├─ src/ua_sahi_mal/         인코딩 · 데이터 계약 · YOLO/SAHI · CLI
-│  └─ evidence/            v2 바이트 근거 구간 프로토콜
-├─ scripts/                설치 · 데이터 감사 · 학습 · 집계 · 검증
+ua-sahi-mal/
+├─ paper/v5-kisa-xai/      현재 연구선: 프로토콜 · 감사 기록 · 판정 결과
+├─ paper/                  과거 연구선(v3·v4)의 설계 · 결정 기록 · 초안 · 참고문헌
+├─ src/ua_sahi_mal/
+│  ├─ kisa_xai/            현재 연구선: 이미지화 · PE 구조 분할
+│  ├─ peatlas/             파일 오프셋 ↔ RVA ↔ VA 좌표 변환
+│  ├─ evidence/            v2 바이트 근거 구간 프로토콜
+│  └─ (그 외)              v1 인코딩 · 데이터 계약 · YOLO/SAHI · CLI
+├─ scripts/psa_*.py        현재 연구선: 이미지화 · 학습 · Grad-CAM · 교란 · 통계 · 시연
+├─ scripts/                설치 · 데이터 감사 · 과거 연구선의 학습 · 집계 · 검증
 ├─ configs/experiments/    버전이 고정된 실험 설정
 ├─ tests/                  단위·통합·합성 검증
-├─ docs/                   실행 안내 · 역사적 연구 계획 · 결과 근거
+├─ docs/                   설명서 · 실행 안내 · 역사적 연구 계획 · 결과 근거
 ├─ external/               SAHI·UPA 소스와 DeepReflect 연결 안내
 ├─ docker/                 CPU 컨테이너 재현 환경
-├─ output/paper/           보존된 이전 논문 초고와 생성 스크립트
 ├─ datasets/               로컬 데이터셋 (Git 제외)
 └─ runs/                   실행 결과·가중치 (Git 제외)
 ```

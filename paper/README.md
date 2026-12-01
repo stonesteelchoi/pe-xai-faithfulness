@@ -1,5 +1,7 @@
 # UA-SAHI-Mal paper workspace
 
+> **이 문서는 2026-09-14 설계 초안 시점의 기록입니다.** 이후 KISA 데이터가 반출 불가로 확인되어 주 데이터를 PE Malware Machine Learning Dataset(Practical Security Analytics)으로 바꿨고, 프로토콜 동결(2026-09-24)과 held-out 판정(2026-09-29)을 마쳤습니다. 현재 상태와 데이터셋 설명은 [저장소 README](../README.md)에 있습니다. 아래 본문은 당시 내용을 그대로 보존한 것입니다.
+
 > **현재 활성 연구선은 KISA-XAI-v5이다.** KISA 원본 PE 정상·악성 이진 탐지와 구조
 > 매핑 XAI 평가 계획은 [`v5-kisa-xai/README.md`](v5-kisa-xai/README.md)에서 관리한다.
 > 패밀리 분류 XAI-v4와 그 이전 자료는 연구 이력과 재현성을 위해 보존하며 v5 결과와
