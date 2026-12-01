@@ -1,7 +1,7 @@
 # KISA-XAI-v5 독립형 LLM 인수인계 프롬프트
 
 점검일: 2026-09-14
-저장소: <https://github.com/stonesteelchoi/ua-sahi-mal>
+저장소: <https://github.com/stonesteelchoi/pe-xai-faithfulness>
 활성 브랜치: `research/kisa-xai-v5`
 반드시 포함되어야 하는 기준 커밋: `4b1f6ee` (`docs: define KISA XAI v5 research plan`)
 
@@ -47,7 +47,7 @@ Git과 Python 3.10-3.12를 준비하라. Windows PowerShell의 권장 예시는 
 
 $RepoRoot = 'D:\research\ua-sahi-mal'
 git clone --branch research/kisa-xai-v5 --single-branch `
-  https://github.com/stonesteelchoi/ua-sahi-mal.git $RepoRoot
+  https://github.com/stonesteelchoi/pe-xai-faithfulness.git $RepoRoot
 Set-Location -LiteralPath $RepoRoot
 git remote -v
 git branch --show-current

@@ -1,6 +1,6 @@
 # UA-SAHI-Mal 연구 성과 정리
 
-**작성일** 2026-09-03 · **저장소** `github.com/stonesteelchoi/ua-sahi-mal` (`4db393f`)
+**작성일** 2026-09-03 · **저장소** `github.com/stonesteelchoi/pe-xai-faithfulness` (`4db393f`)
 **투고 목표** 한국정보기술학회
 
 ---

@@ -26,7 +26,7 @@ Git, Python 3.10–3.12 중 하나(예: 3.12), GPU를 지원하는 NVIDIA 드라
 ```powershell
 nvidia-smi
 python --version
-git clone https://github.com/stonesteelchoi/ua-sahi-mal.git D:\research\ua-sahi-mal-yolo
+git clone https://github.com/stonesteelchoi/pe-xai-faithfulness.git D:\research\ua-sahi-mal-yolo
 Set-Location D:\research\ua-sahi-mal-yolo
 git rev-parse HEAD
 git status --short --branch
@@ -110,7 +110,7 @@ v2에 GPU 지원을 추가할 때는 모델뿐 아니라 입력·target·class w
 
 ```text
 너는 UA-SAHI-MAL 연구 프로젝트를 새 GPU 컴퓨터에서 이어받는 담당자다.
-저장소: https://github.com/stonesteelchoi/ua-sahi-mal
+저장소: https://github.com/stonesteelchoi/pe-xai-faithfulness
 이전 점검 기준: f81e6c6cb4b552955d5306baab6a4fac42c53924 (2026-09-07).
 최신 main의 실제 커밋과 차이를 먼저 확인하라. 이 프롬프트보다 최신 코드가 있으면
 검증한 변경을 반영하되, 이전 결과를 새 실행 결과로 간주하지 마라.

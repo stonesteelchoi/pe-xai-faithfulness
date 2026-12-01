@@ -13,7 +13,7 @@ FROM ${BASE_IMAGE}
 
 LABEL org.opencontainers.image.title="ua-sahi-mal" \
       org.opencontainers.image.description="Reproduction environment for UA-SAHI-MAL malware-image research" \
-      org.opencontainers.image.source="https://github.com/stonesteelchoi/ua-sahi-mal" \
+      org.opencontainers.image.source="https://github.com/stonesteelchoi/pe-xai-faithfulness" \
       org.opencontainers.image.licenses="MIT"
 
 # opencv-python(headless 아님)이 요구하는 런타임 라이브러리.

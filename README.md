@@ -4,7 +4,7 @@
 
 Windows PE 파일 전체를 224×224 회색조 이미지로 바꿔 정상/악성을 판정하고, Grad-CAM이 지목한 픽셀을 파일 오프셋과 PE 구조로 되돌린 뒤, 그 구간이 구조 정합 무작위 대조군보다 판정에 더 필요하고 충분한지를 사전 등록한 절차로 검정합니다.
 
-[![검증](https://github.com/stonesteelchoi/ua-sahi-mal/actions/workflows/verify.yml/badge.svg)](https://github.com/stonesteelchoi/ua-sahi-mal/actions/workflows/verify.yml)
+[![검증](https://github.com/stonesteelchoi/pe-xai-faithfulness/actions/workflows/verify.yml/badge.svg)](https://github.com/stonesteelchoi/pe-xai-faithfulness/actions/workflows/verify.yml)
 [![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Project license: MIT](https://img.shields.io/badge/Project_license-MIT-green)](LICENSE)
 [![Research: PSA-XAI V1.1 frozen](https://img.shields.io/badge/Research-PSA--XAI_V1.1_frozen-orange)](paper/v5-kisa-xai/protocol/PSA_XAI_V1_1_FROZEN.yaml)
@@ -13,7 +13,7 @@ Windows PE 파일 전체를 224×224 회색조 이미지로 바꿔 정상/악성
 
 > **현재 상태 (2026-12-01 기준).** 활성 연구선은 `research/kisa-xai-v5` 브랜치의 **PSA-XAI**입니다. 프로토콜은 2026-09-24에 동결했고(`psa-xai-v1.1-frozen`), held-out 판정은 2026-09-29에 끝났습니다(`psa-xai-v1.1-results`, 추가 검정 `psa-xai-v1.2-results`). 이전의 v1–v4 연구선은 재현을 위해 보존하며 현재 결과와 합치지 않습니다.
 >
-> 브랜치와 폴더 이름의 `kisa`는 초기 설계의 흔적입니다. KISA 데이터는 반출이 불가능해 **사용하지 않았습니다.** 실제로 쓴 데이터는 아래 [데이터셋](#datasets) 절에 있습니다. 저장소 이름 `ua-sahi-mal`도 최초의 원격탐사 UA-SAHI 프로토타입에서 온 것입니다.
+> 브랜치와 폴더 이름의 `kisa`는 초기 설계의 흔적입니다. KISA 데이터는 반출이 불가능해 **사용하지 않았습니다.** 실제로 쓴 데이터는 아래 [데이터셋](#datasets) 절에 있습니다. 저장소 이름은 2026-12-01에 `ua-sahi-mal`에서 `pe-xai-faithfulness`로 바꿨고, 이전 주소는 새 주소로 자동 연결됩니다. Python 패키지 이름 `ua_sahi_mal`은 동결 기록과 코드가 참조하므로 그대로 둡니다.
 
 ## 한눈에 보기
 
@@ -122,8 +122,8 @@ Grad-CAM 히트맵은 악성 바이트의 정답이 아니라 모델이 점수�
 **Python 3.10–3.12와 Git**이 필요합니다. 합성 smoke test는 실제 데이터셋·가중치·GPU 없이 실행할 수 있으며, 최초 의존성 설치에는 네트워크가 필요합니다. 아래는 Windows PowerShell 기준입니다.
 
 ```powershell
-git clone https://github.com/stonesteelchoi/ua-sahi-mal.git ua-sahi-mal-yolo
-Set-Location ua-sahi-mal-yolo
+git clone https://github.com/stonesteelchoi/pe-xai-faithfulness.git
+Set-Location pe-xai-faithfulness
 powershell -ExecutionPolicy Bypass -File scripts/setup_cpu.ps1
 
 # 기존 탐지 파이프라인의 데이터 준비 → 라우팅 → 병합을 합성 데이터로 검사
@@ -280,7 +280,7 @@ make offline    # 네트워크를 끊고 재검증
 
 Windows orchestration은 `scripts/setup_docker.ps1`, 컨테이너 없는 공통 검증은 `bash scripts/verify_env.sh` 또는 `make check`입니다. 레지스트리·PyTorch·APT 미러 설정과 검증 한계는 [Docker README](docker/README.md), 보존된 실행 근거는 [환경 검증 기록](docs/verification/README.md)을 참고하십시오.
 
-현재 [verify 워크플로](.github/workflows/verify.yml)는 Ubuntu의 Python 3.10·3.12 네이티브 검증, Docker 빌드·실행·오프라인 검증, 저장소 안전 검사를 정의합니다. 실제 실행 상태는 [GitHub Actions](https://github.com/stonesteelchoi/ua-sahi-mal/actions/workflows/verify.yml)에서 확인합니다.
+현재 [verify 워크플로](.github/workflows/verify.yml)는 Ubuntu의 Python 3.10·3.12 네이티브 검증, Docker 빌드·실행·오프라인 검증, 저장소 안전 검사를 정의합니다. 실제 실행 상태는 [GitHub Actions](https://github.com/stonesteelchoi/pe-xai-faithfulness/actions/workflows/verify.yml)에서 확인합니다.
 
 </details>
 
@@ -317,7 +317,7 @@ MaleVis의 timing은 batch의 모델 forward 시간을 batch size로 나눈 값�
 | 보안·외부 코드 | [SECURITY](SECURITY.md) · [THIRD_PARTY](THIRD_PARTY.md) · [LICENSE](LICENSE) |
 
 ```text
-ua-sahi-mal/
+pe-xai-faithfulness/
 ├─ paper/v5-kisa-xai/      현재 연구선: 프로토콜 · 감사 기록 · 판정 결과
 ├─ paper/                  과거 연구선(v3·v4)의 설계 · 결정 기록 · 초안 · 참고문헌
 ├─ src/ua_sahi_mal/

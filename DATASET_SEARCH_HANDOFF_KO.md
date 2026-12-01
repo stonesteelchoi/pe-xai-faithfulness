@@ -1,7 +1,7 @@
 # 데이터셋 탐색 인수인계 프롬프트 — KISA-XAI-v5 (정적 Windows PE 정상·악성 이진 탐지)
 
 > 이 문서 전체가 다음 LLM에게 주는 지시문이다. 읽고 바로 §6의 탐색을 시작하라.
-> 작성: 2026-09-15, 기준 프로토콜 `KISA-XAI-V5.0-DRAFT`, 저장소 `stonesteelchoi/ua-sahi-mal` 브랜치 `research/kisa-xai-v5`.
+> 작성: 2026-09-15, 기준 프로토콜 `KISA-XAI-V5.0-DRAFT`, 저장소 `stonesteelchoi/pe-xai-faithfulness` 브랜치 `research/kisa-xai-v5`.
 
 ---
 

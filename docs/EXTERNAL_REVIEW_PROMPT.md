@@ -30,7 +30,7 @@ v2  "어느 바이트 구간이 계열 판정의 근거인가?"
 ## 2. 저장소 경로
 
 - **로컬**: `C:\dev\ua-sahi-mal-yolo`
-- **원격**: https://github.com/stonesteelchoi/ua-sahi-mal
+- **원격**: https://github.com/stonesteelchoi/pe-xai-faithfulness
 
 ### 먼저 읽어야 할 것 (순서대로)
 
