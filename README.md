@@ -1,4 +1,4 @@
-# UA-SAHI-MAL · PSA-XAI
+# pe-xai-faithfulness
 
 **PE 바이트 이미지 악성코드 분류기의 Grad-CAM 설명 충실성 검증**
 
